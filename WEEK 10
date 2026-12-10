@@ -1,0 +1,88 @@
+class Node:
+    def __init__(self, name, value=None, children=None):
+        self.name = name
+        self.value = value
+        self.children = children if children is not None else []
+
+def alpha_beta(node, depth, alpha, beta, is_max, path=None):
+    if path is None:
+        path = []
+
+    current_path = path + [node.name]
+
+    # Leaf node
+    if not node.children:
+        print(f"Leaf Node {node.name} reached with value: {node.value}")
+        return node.value, current_path
+
+    if is_max:
+        max_val = float('-inf')
+        best_path = []
+        for child in node.children:
+            val, child_path = alpha_beta(child, depth + 1, alpha, beta, False, current_path)
+            if val > max_val:
+                max_val = val
+                best_path = child_path
+            alpha = max(alpha, val)
+            if beta <= alpha:
+                pruned_nodes = [c.name for c in node.children[node.children.index(child) + 1:]]
+                if pruned_nodes:
+                    print(f"[Pruning] Beta cutoff at Node {node.name} (alpha={alpha}, beta={beta}). Pruning remaining children: {pruned_nodes}")
+                break
+        return max_val, best_path
+    else:
+        min_val = float('inf')
+        best_path = []
+        for child in node.children:
+            val, child_path = alpha_beta(child, depth + 1, alpha, beta, True, current_path)
+            if val < min_val:
+                min_val = val
+                best_path = child_path
+            beta = min(beta, val)
+            if beta <= alpha:
+                pruned_nodes = [c.name for c in node.children[node.children.index(child) + 1:]]
+                if pruned_nodes:
+                    print(f"[Pruning] Alpha cutoff at Node {node.name} (alpha={alpha}, beta={beta}). Pruning remaining children: {pruned_nodes}")
+                break
+        return min_val, best_path
+
+# Example Tree Structure for Demonstration:
+#             A (Max)
+#           /   \
+#        B(Min)  C(Min)
+#        / \      / \
+#       D   E    F   G
+#      / \ / \  / \ / \
+#      3 5 6 9  1 2 0 -1
+
+tree = Node('A', children=[
+    Node('B', children=[
+        Node('D', children=[Node('3', 3), Node('5', 5)]),
+        Node('E', children=[Node('6', 6), Node('9', 9)])
+    ]),
+    Node('C', children=[
+        Node('F', children=[Node('1', 1), Node('2', 2)]),
+        Node('G', children=[Node('0', 0), Node('-1', -1)])
+    ])
+])
+
+print("--- Executing Alpha-Beta Pruning Search ---")
+optimal_value, optimal_path = alpha_beta(tree, depth=0, alpha=float('-inf'), beta=float('inf'), is_max=True)
+print("\n--- Results ---")
+print(f"Optimal Value at Root Node: {optimal_value}")
+print(f"Optimal Path to Root Node: {' -> '.join(optimal_path)}")
+
+
+     
+--- Executing Alpha-Beta Pruning Search ---
+Leaf Node 3 reached with value: 3
+Leaf Node 5 reached with value: 5
+Leaf Node 6 reached with value: 6
+[Pruning] Beta cutoff at Node E (alpha=6, beta=5). Pruning remaining children: ['9']
+Leaf Node 1 reached with value: 1
+Leaf Node 2 reached with value: 2
+[Pruning] Alpha cutoff at Node C (alpha=5, beta=2). Pruning remaining children: ['G']
+
+--- Results ---
+Optimal Value at Root Node: 5
+Optimal Path to Root Node: A -> B -> D -> 5
